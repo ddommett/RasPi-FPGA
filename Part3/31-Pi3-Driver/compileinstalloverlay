@@ -1,0 +1,3 @@
+set -x
+dtc -@ -I dts -O dtb -o fpga-unicam.dtbo fpga-unicam.dts
+sudo cp fpga-unicam.dtbo /boot/firmware/overlays/

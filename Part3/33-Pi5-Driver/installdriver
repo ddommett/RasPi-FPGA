@@ -1,0 +1,3 @@
+set -x
+sudo cp fpga_driver.ko /lib/modules/$(uname -r)/kernel/drivers/media/i2c/
+sudo depmod -a

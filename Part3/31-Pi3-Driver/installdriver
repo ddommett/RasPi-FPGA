@@ -1,0 +1,4 @@
+set -x
+sudo cp dummy-csi2-sensor.ko /lib/modules/$(uname -r)/kernel/drivers/media/i2c/
+sudo depmod -a
+

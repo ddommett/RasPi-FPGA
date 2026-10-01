@@ -1,0 +1,38 @@
+/dts-v1/;
+/plugin/;
+
+/{
+    compatible = "brcm,bcm2835";
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            fpga_sensor: fpga_sensor {
+                compatible = "raspberrypi,dummy-csi2-sensor";
+                status = "okay";
+
+                port {
+                    fpga_out: endpoint {
+                        remote-endpoint = <&unicam_in>;
+                        clock-lanes = <0>;
+                        data-lanes = <1>; /* Set to <1 2> if your FPGA uses 2 data lanes */
+                    };
+                };
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&csi1>;
+        __overlay__ {
+            status = "okay";
+            port {
+                unicam_in: endpoint {
+                    remote-endpoint = <&fpga_out>;
+                    clock-lanes = <0>;
+                    data-lanes = <1>;
+                };
+            };
+        };
+    };
+};

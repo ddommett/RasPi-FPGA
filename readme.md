@@ -7,4 +7,5 @@ RasPi_FPGA is a master project encapsulating all of my open source and open hard
 
 [Part 2](./Part2/readme.md) Raspberry Pi 5 with Lattice ECP5 FPGA using HDMI and CSI2.
 
+[Part 3](./Part3/readme.md) Raspberry Pi 3A+,4,Zero W, and 5 with 'Framethrower' (RP2350) CSI2.
 

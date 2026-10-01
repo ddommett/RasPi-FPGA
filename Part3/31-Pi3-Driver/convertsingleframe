@@ -1,0 +1,2 @@
+set -x
+ffmpeg -f rawvideo -pix_fmt rgb565le -video_size 720x576 -i fpga_dump.raw -vframes 1 frame0.png 

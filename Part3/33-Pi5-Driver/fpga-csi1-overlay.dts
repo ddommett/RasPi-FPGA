@@ -1,0 +1,40 @@
+/dts-v1/;
+/plugin/;
+
+/{
+    compatible = "brcm,bcm2712"; /* Targets Raspberry Pi 5 SoC architecture */
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            fpga_camera: fpga {
+                compatible = "myvendor,fpga";
+                status = "okay";
+
+                port {
+                    fpga_out: endpoint {
+                        /* Tie this transmitter output to the Pi 5's CSI-1 receiver endpoint */
+                        remote-endpoint = <&csi1_ep>;
+                        clock-lanes = <0>;
+                        data-lanes = <1>; /* Formatted to use exactly 1 data lane */
+                    };
+                };
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&rp1_csi1>; /* Targets the physical CAM1 port on the RPi 5 */
+        __overlay__ {
+            status = "okay";
+            port {
+                csi1_ep: endpoint {
+                    /* Link back to the FPGA device node output */
+                    remote-endpoint = <&fpga_out>;
+                    clock-lanes = <0>;
+                    data-lanes = <1>;
+                };
+            };
+        };
+    };
+};

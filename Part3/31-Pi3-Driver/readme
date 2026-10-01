@@ -1,0 +1,29 @@
+Capture Framethrower to RPi 3A+ with RPi OS 6-18
+
+This is with the Framethrower using datatype 0x2A - GREY - Y8_1X8
+and 1440 pixels wide, 756 lines high (NOT 575).
+
+Copy folder dummy-sensor-build
+
+sudo apt update
+sudo apt upgrade
+reboot
+make will produce a .ko file
+./installdriver copies kernel module to system folder and runs depmod
+sudo sh -c 'echo "dummy-csi2-sensor" >> /etc/modules
+(this is obsolete - look to /etc/modules-load.d/ for the future)
+./compileinstalloverlay compiles the .dts and copies to system
+copy config.txt to /boot/firmware/ - it adds new overlay and sets the
+  camera auto detect to 0
+reboot
+should see v4l2-ctl --list-devices show unicam then
+should see media-ctl -d /dev/mediaX -p show entities under the device
+topology
+in startvideo - just use lines 3 and 4
+line 3 sets up formats in the topology
+line 4 sets uf formats for v4l2
+catchvideo should catch 50 frames to a .raw file
+convertsingleframe will make a image .png from the raw file
+convertvideo uses pixelformat RGB565 to convert to a color MP4
+
+

@@ -1,0 +1,8 @@
+set -x
+
+dtc -@ -I dts -O dtb -o fpga-csi1.dtbo fpga-csi1-overlay.dts
+sudo cp fpga-csi1.dtbo /boot/firmware/overlays/
+
+#Verify:
+#cat /sys/firmware/devicetree/base/fpga/name
+#hexdump -C /sys/firmware/devicetree/base/fpga/port/endpoint/data-lanes

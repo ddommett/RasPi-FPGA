@@ -1,0 +1,10 @@
+media-ctl -d /dev/media2 -p
+
+media-ctl -d /dev/media2 -l "'dummy-csi2-sensor 0':0 -> 'bcm2835-unicam subdev':0"
+
+media-ctl -d /dev/media2 -V "'dummy-csi2-sensor':0 [fmt:Y8_1X8/1440x576 field:none]"
+
+v4l2-ctl --device=/dev/video0 --set-fmt-video=width=1440,height=576,pixelformat=GREY
+
+v4l2-ctl --device=/dev/video0 --stream-mmap --stream-count=2 --stream-to=fpga_dump.raw
+

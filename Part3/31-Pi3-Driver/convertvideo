@@ -1,0 +1,3 @@
+set -x
+ffmpeg -f rawvideo -pix_fmt rgb565le -r 25 -video_size 720x576 -i fpga_dump.raw -c:v libx264 -pix_fmt yuv420p fpga_output.mp4
+

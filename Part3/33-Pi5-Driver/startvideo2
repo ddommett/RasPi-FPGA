@@ -1,0 +1,17 @@
+set -x
+
+# Disable pisp-fe interface
+media-ctl -d /dev/media3 --links "'csi2':4 -> 'pisp-fe':0 [0]" 
+
+# Connect CSI2's pad4 to rp1-cfe-csi2_ch0's pad0. 
+media-ctl -d /dev/media3 --links "'csi2':4 -> 'rp1-cfe-csi2_ch0':0 [1]"
+
+# Propagate the Formats Across the Subdevice GraphSet the formats on all three pads to 
+# explicitly match RGB565_1X16. This informs the internal kernel layers that a 16-bit packed 
+# RGB stream is traveling down the wire:
+media-ctl -d /dev/media3 -V "'fpga-csi-receiver':0 [fmt:Y8_1X8/1440x576 field:none]"
+media-ctl -d /dev/media3 -V "'csi2':0 [fmt:Y8_1X8/1440x576 field:none colorspace:srgb]"
+media-ctl -d /dev/media3 -V "'csi2':4 [fmt:Y8_1X8/1440x576 field:none colorspace:srgb]"
+
+v4l2-ctl --set-fmt-video=width=1440,height=576,pixelformat=GREY
+
