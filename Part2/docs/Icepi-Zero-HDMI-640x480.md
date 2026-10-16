@@ -89,9 +89,9 @@ To perform the test, four terminal windows were opened. One terminal runs the ca
 The first terminal ran sysbench to test file io:
 
 ```
-sysbench fileio --file-total-size=10G --file-test-mark=rndrw prepare
-sysbench fileio --file-total-size=10G --file-test-mark=rndrw --threads=4 --time=150 run
-sysbench fileio --file-total-size=10G --file-test-mark=rndrw cleanup
+sysbench fileio --file-total-size=10G --file-test-mode=rndrw prepare
+sysbench fileio --file-total-size=10G --file-test-mode=rndrw --threads=4 --time=150 run
+sysbench fileio --file-total-size=10G --file-test-mode=rndrw cleanup
 ```
 
 The second terminal ran sysbench on memory:
