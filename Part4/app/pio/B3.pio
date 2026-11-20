@@ -1,0 +1,50 @@
+// B3.pio - Raspberry Pi 5 and Lattice ECP FPGA
+// Copyright (C) 2026  David Dommett, email: david.dommett@gmail.com 
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+.program B
+.side_set 1
+
+; Pre-load a loop counter - this depends on the buffer size used in the main app.
+; If a buffer is 4096, this will catch 4096 bytes, the main app must feed in 
+; BUFFER_SIZE-1 (if buffer size is 4096, must feed in 4095
+
+; This relies on A starting it to run while in the 15us dead time from the FPGA.
+; Therefore it should always start receiving the start of a buffer (0xA5).
+
+; So that a scope can see what is going on - the output will be set high while we 
+; are catching bytes.
+
+; Once it has caught a full buffer, it will signal A to run and then it will wait
+; until A has caught a complete buffer and signaled this to repeat.
+
+public main:
+    nop             side 0    ; Necessary delay
+    nop             side 0
+    nop             side 0
+    nop             side 0
+.wrap_target
+public main2:
+    mov y, osr      side 0    ; Pre-load loop counter (4095)
+    wait 1 irq 4    side 0    ; The irq gets auto cleared to 0
+    
+loop:
+    wait 1 pin 16   side 1    ; Wait for FPGA clock High
+    in pins, 8      side 1    ; Ingest 8 data lines (GPIO 0-7)
+    wait 0 pin 16   side 1    ; Wait for FPGA clock Low
+    jmp y--, loop   side 1
+
+    irq set 5       side 0    ; Signal A to take the next block
+.wrap

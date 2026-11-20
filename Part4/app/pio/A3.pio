@@ -1,0 +1,62 @@
+// A3.pio - Raspberry Pi 5 and Lattice ECP FPGA
+// Copyright (C) 2026  David Dommett, email: david.dommett@gmail.com 
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+.program A
+.side_set 1
+
+; Pre-load a loop counter - this depends on the buffer size used in the main app.
+; If a buffer is 4096, this will catch 4096 bytes, the main app must feed in 
+; BUFFER_SIZE-1 (if buffer size is 4096, must feed in 4095
+
+; This will wait until the data clock is low for a while (signify the 15us between
+; buffers coming from the FPGA) then start capturing bytes, in this way, it should
+; start synchronized with the start of the buffer (0xA5)
+
+; So that a scope can see what is going on - the output pin will toggle rapidly while
+; timing data clock low, then it will be set high while we are catching bytes.
+
+; Once it has caught a full buffer, it will signal B to run and then it will wait
+; until B has caught a complete buffer and signaled this to repeat.
+
+public main:
+    
+    irq clear 4   side 0
+    irq clear 5   side 0
+    mov y, osr    side 0       ; Pre-load loop counter (e.g. 4095)
+
+    ; Wait for data clock to be low for a while
+.wrap_target
+reset_timer:
+    set x, 29     side 0 ; Load 29 into X (loops 30 times total)
+
+stabilize:
+    nop           side 1 ; should be in loop for about 1us with nops
+    nop           side 0 
+    nop           side 1 
+    jmp pin, reset_timer side 0 
+    jmp x--, stabilize side 0 
+
+loop:
+    wait 1 pin 16 side 1      ; Wait for FPGA clock High
+    in pins, 8    side 1      ; Ingest 8 data lines (GPIO 0-7)
+    wait 0 pin 16 side 1      ; Wait for FPGA clock Low
+    jmp y--, loop side 1  
+
+    irq set 4     side 0      ; Signal B to wake up on this low phase
+
+    mov y, osr    side 0      ; Pre-load loop counter (e.g. 4095)
+    wait 1 irq 5  side 0      ; When B waits for irq 4 high, it gets auto-cleared
+.wrap
