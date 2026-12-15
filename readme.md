@@ -11,10 +11,14 @@ RasPi_FPGA is a master project encapsulating all of my open source and open hard
 
 [Part 4](./Part4/readme.md) Raspberry Pi 5 with Lattice ECP5 FPGA using RIO (GPIO).
 
+[Part 5](./Part5/readme.md) Raspberry Pi 5 with Lattice ECP5 FPGA on PiGA3 board.
+
 | Part | FPGA        | IO       | 8-bit Data Rate | 16-bit data rate |
 | ---- | ----------- | ---------|---------------- | ---------------- |
 | 1    | ice40HX4K   | GPIO     | 5 MBps          | 10MBps           |
 | 2    | ECP5        | HDMI/CSI | 55 MBps         |-                 |
 | 3    | RP2350      | HDMI/CSI | -               |-                 |
 | 4    | ECP5        | GPIO     | 12.8 MBps *     |18.28MBps *       |
-* Requires booting to text-mode. GUI desktop causs ~0.02% errors.
+| 5**  | ECP5        |          |                 |                  |
+* Requires booting to text-mode. GUI desktop causes ~0.02% errors.
+** Only tested FPGA configuration.

@@ -1,0 +1,47 @@
+// J.pio - Raspberry Pi 5 and Lattice ECP FPGA (PiGA3)
+// Copyright (C) 2026  David Dommett, email: david.dommett@gmail.com 
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+.program J 
+.side_set 1
+
+.define DELAY 15
+
+public main:
+
+.wrap_target
+    ; When data is in TX FIFO, write out TDI & TMS
+    out pins, 3    [DELAY]  side 1; Output TDI, TCK, TMS on 25,26,27  
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    out x, 1    [DELAY]  side 1; Dump 1 padding bit
+    jmp !x, no_read      side 1; bit 4 is set (bit 0 now) if we want to read back
+                               ; The expectation is that the clock was low and now high, so read
+    in pins, 1           side 0; Read in TDO on 24
+no_read:
+    out pins, 3    [DELAY]  side 1; Output TDI, TCK, TMS on 25,26,27  
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    nop            [DELAY]  side 1;
+    out x, 1       [DELAY]  side 1; Dump 1 padding bit
+
+.wrap
