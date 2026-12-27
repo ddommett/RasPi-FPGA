@@ -1,0 +1,54 @@
+// A5.pio - Raspberry Pi 5 and Lattice ECP FPGA
+// Copyright (C) 2026  David Dommett, email: david.dommett@gmail.com 
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+.program A
+.side_set 1
+                                 ; The 'in' instruction stalls if the RX FIFO is full
+
+                                 ; Example of pushing fixed data into RX FIFO
+                                 ;    set x, 3         side 1
+                                 ;    mov isr, x       side 1
+                                 ;    push block       side 1
+
+                                 ; if there is not enough delay here, the FPGA does not 
+                                 ; keep up! (@ 166MHz)
+                                 ; 6 & 5 achieve a read rate of 13.2MHz
+                                 ; 3 & 2 achieve a read rate of 23.2MHz
+                                 ; This is with a dedicated SSM pushing out fixed data,
+                                 ; the FIFO may introduce more delays
+; if this runs too fast, the falling edge of the frame signal is seen as 'high' by the
+; time it gets through the flip-flops in the PIO, and this does an extra read pulse!
+
+.define HIGH 8 
+.define LOW  7
+
+public main:
+    
+.wrap_target
+    wait 1 pin 16     side 0      ; Wait for Frame High
+    in pins, 8       side 0      ; Ingest 8 data lines (GPIO 0-7)
+
+    set pins, 1  [HIGH] side 1      ; Set ren high for a few cycles
+    set pins, 0  [LOW] side 0      ; Set ren low
+
+                                 ; Example of manually reading if RX FIFO full 
+                                 ;// Configure status to return all 1s if RX FIFO depth < 4 slots full
+                                 ;// Arguments: (config, STATUS_SEL_RXFIFO, threshold_n)
+                                 ;//sm_config_set_status_sel(&c, STATUS_SEL_RXFIFO, 4); 
+                                 ;fifo_full:               ; Check if the RX FIFO is full
+                                 ;    mov x, status     side 0   ; Copy the hardware status into register X
+                                 ;    jmp !x, fifo_full side 0   ; If X is all zeros (FIFO is full), 
+.wrap
