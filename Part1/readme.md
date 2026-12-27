@@ -1,8 +1,6 @@
 # RasPi_FPGA
 
 <a id="readme-top"></a>
-RasPi_FPGA is a master project encapsulating all of my open source and open hardware projects that connect a FPGA to the Raspberry Pi 4 for real-time (relatively high-speed) data transfer via GPIO.
-
 Can a Raspberry Pi, running Linux, gather 100 bytes from real-world sensors every 20us without any loss of data by using a custom parallel interface to a FPGA on the GPIO pins? 
 
 YES! 
