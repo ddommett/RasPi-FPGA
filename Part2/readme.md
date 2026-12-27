@@ -1,6 +1,6 @@
 # RasPi-FPGA Part 2
 
-Can a Raspberry Pi 5, running Linux, gather 100 bytes from real-world sensors every 20us without any loss of data by using a the CSI2 input?
+Can a Raspberry Pi 5, running Linux, gather 100 bytes from real-world sensors every 20us without any loss of data by using the CSI2 input?
 
 YES! 
 
